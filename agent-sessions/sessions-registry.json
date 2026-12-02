@@ -1,0 +1,45 @@
+{
+  "calendar_duration_seconds": 9528,
+  "cumulative_agent_duration_seconds": 9528,
+  "final_commit_hash": "e481504951e6751e0995c67973a3a66d9398483a",
+  "generated_at_utc": "2026-12-02T14:34:20Z",
+  "human_interventions": [
+    "Provided task specification, selected Go + React/Glisse 1.0 + Tailwind stack, created GitHub repository, installed Mobbin \u0026 SonarQube plugins, started Docker Desktop and requested autonomous execution."
+  ],
+  "notes_on_limitations": [
+    "Cost in currency (USD) and exact Antigravity IDE binary version are not emitted into transcript.jsonl and are explicitly marked as unavailable.",
+    "Hidden model thinking fields were stripped; secrets/tokens/cookies were redacted via regex sanitization."
+  ],
+  "repository_url": "https://github.com/twelvepills-936/system_integration",
+  "sessions": [
+    {
+      "commit_hash": "e481504951e6751e0995c67973a3a66d9398483a",
+      "duration_seconds": 9528,
+      "ended_at": "2026-12-02T14:34:12Z",
+      "errors_count": 32,
+      "events_count": 371,
+      "models": [
+        "gemini-4-hydrogen-medium"
+      ],
+      "outcome": "completed",
+      "parent_session_id": null,
+      "sanitization": {
+        "hidden_thinking_stripped": true,
+        "secrets_and_cookies_redacted": true
+      },
+      "session_id": "cb2366ae-4bdd-4798-8d8f-377eca9dce94",
+      "started_at": "2026-12-02T11:55:24Z",
+      "task": "Full-stack implementation of SyncPulse (Go backend, chaos emulator, PostgreSQL, React+Glisse UI, tests, docs)",
+      "tool": "Antigravity IDE / Agent",
+      "tool_calls_count": 88,
+      "tool_version": "unavailable (not emitted into transcript.jsonl)",
+      "usage": {
+        "cache_read_tokens": 15471504,
+        "cost_usd": "unavailable (not recorded in local transcript logs)",
+        "input_tokens": 1449502,
+        "output_tokens": 195999,
+        "total_recorded_tokens": 1645501
+      }
+    }
+  ]
+}
