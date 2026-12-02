@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: si_postgres
+    environment:
+      POSTGRES_USER: si_user
+      POSTGRES_PASSWORD: si_password
+      POSTGRES_DB: app_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U si_user -d app_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  emulator:
+    build:
+      context: ./emulator
+      dockerfile: Dockerfile
+    container_name: si_emulator
+    environment:
+      PORT: "8081"
+      DATABASE_URL: "postgres://si_user:si_password@postgres:5432/emulator_db?sslmode=disable"
+      CALLBACK_TARGET_URL: "http://backend:8080/api/v1/webhooks/emulator"
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: si_backend
+    environment:
+      PORT: "8080"
+      DATABASE_URL: "postgres://si_user:si_password@postgres:5432/app_db?sslmode=disable"
+      EMULATOR_URL: "http://emulator:8081"
+      DISPATCH_INTERVAL_MS: "500"
+      CORS_ORIGIN: "http://localhost:5173,http://localhost:3000"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      emulator:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: si_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

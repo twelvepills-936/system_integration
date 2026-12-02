@@ -1,0 +1,23 @@
+# Binaries & build artifacts
+bin/
+dist/
+build/
+*.exe
+*.test
+*.out
+
+# Dependencies
+frontend/node_modules/
+
+# Environment & secrets
+.env
+.env.local
+
+# Logs & session archives
+*.log
+agent-sessions.zip
+agent-sessions.tar.gz
+
+# IDE
+.vscode/
+.idea/
