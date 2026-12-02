@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { GlassPanel } from './components/GlassPanel';
 import { AnimatedGlassBackground } from './components/AnimatedGlassBackground';
+import BlurText from './components/reactbits/BlurText';
 import { Button, SegmentedControl, Input, SearchField, Checkbox } from 'glisse';
 import { AnimatePresence, motion } from 'motion/react';
 import { LogOut, Plus, CopyCheck, FileCheck2, Layers, Shield, Send } from 'lucide-react';
@@ -150,7 +151,9 @@ export default function App() {
                   <Shield className="h-3.5 w-3.5 text-sky-400" />
                   SyncPulse · Контроль интеграционного обмена
                 </div>
-                <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">Вход в рабочее пространство</h1>
+                <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">
+                  <BlurText text="Вход в рабочее пространство" />
+                </h1>
                 <p className="mt-1.5 text-sm text-slate-400">
                   Выберите демонстрационную роль (пароль для всех: <code className="text-slate-200">demo123</code>).
                   Разделение доступа проверяется на сервере.
