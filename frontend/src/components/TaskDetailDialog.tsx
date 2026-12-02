@@ -79,14 +79,14 @@ export function TaskDetailDialog({ taskId, userRole, onClose }: Props) {
         if (e.target === dialogRef.current) onClose();
       }}
     >
-      <div className="p-6 space-y-5 max-h-[86vh] overflow-y-auto">
+      <div className="p-6 space-y-5 max-h-[86vh] overflow-y-auto overflow-x-hidden">
         <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
-          <div>
-            <h1 id="task-dialog-title" className="text-lg font-semibold text-white">
+          <div className="min-w-0">
+            <h1 id="task-dialog-title" className="text-lg font-semibold text-white break-words">
               {data?.task.title || 'Детали задания'}
             </h1>
             {data?.task && (
-              <p className="mt-1 font-mono text-xs text-slate-400">
+              <p className="mt-1 font-mono text-xs text-slate-400 break-all">
                 ID / business_key: {data.task.id}
               </p>
             )}
@@ -160,7 +160,7 @@ export function TaskDetailDialog({ taskId, userRole, onClose }: Props) {
             )}
 
             {data.task.last_error && isPrivileged && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
+              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200 break-words">
                 <strong>Последняя ошибка:</strong> {data.task.last_error}
               </div>
             )}
@@ -218,7 +218,7 @@ export function TaskDetailDialog({ taskId, userRole, onClose }: Props) {
                       key={op.operation_id}
                       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-slate-900/60 px-3 py-2 text-xs"
                     >
-                      <div className="font-mono text-slate-200">
+                      <div className="font-mono text-slate-200 break-all min-w-0">
                         #{op.attempt_number} [{op.trigger_type}] · {op.operation_id}
                       </div>
                       <div className="flex items-center gap-2">

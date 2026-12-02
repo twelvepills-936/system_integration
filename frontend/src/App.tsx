@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Glass, Button, SegmentedControl, Input, SearchField, Checkbox } from 'glisse';
+import { GlassPanel } from './components/GlassPanel';
+import { AnimatedGlassBackground } from './components/AnimatedGlassBackground';
+import { Button, SegmentedControl, Input, SearchField, Checkbox } from 'glisse';
 import { AnimatePresence, motion } from 'motion/react';
 import { LogOut, Plus, CopyCheck, FileCheck2, Layers, Shield, Send } from 'lucide-react';
 import { apiFetch, getStoredToken, setStoredToken } from './api/client';
@@ -133,55 +135,58 @@ export default function App() {
 
   if (!token || !meQuery.data) {
     return (
-      <main className="min-h-screen flex items-center justify-center p-6">
-        <motion.div
-          initial={{ opacity: 0, y: 16, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-xl"
-        >
-          <Glass variant="regular" className="glass-frame w-full rounded-3xl p-8 space-y-6">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-slate-300">
-                <Shield className="h-3.5 w-3.5 text-sky-400" />
-                SyncPulse · Контроль интеграционного обмена
+      <>
+        <AnimatedGlassBackground />
+        <main className="min-h-screen flex items-center justify-center p-6">
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-xl"
+          >
+            <GlassPanel className="w-full rounded-3xl p-8 space-y-6">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-[11px] font-medium text-slate-300">
+                  <Shield className="h-3.5 w-3.5 text-sky-400" />
+                  SyncPulse · Контроль интеграционного обмена
+                </div>
+                <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">Вход в рабочее пространство</h1>
+                <p className="mt-1.5 text-sm text-slate-400">
+                  Выберите демонстрационную роль (пароль для всех: <code className="text-slate-200">demo123</code>).
+                  Разделение доступа проверяется на сервере.
+                </p>
               </div>
-              <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">Вход в рабочее пространство</h1>
-              <p className="mt-1.5 text-sm text-slate-400">
-                Выберите демонстрационную роль (пароль для всех: <code className="text-slate-200">demo123</code>).
-                Разделение доступа проверяется на сервере.
-              </p>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {demoUsersQuery.data?.users.map((u, idx) => (
-                <motion.button
-                  key={u.id}
-                  type="button"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.05, duration: 0.25 }}
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => loginMut.mutate({ username: u.username, password: 'demo123' })}
-                  className="glass-frame rounded-2xl p-4 text-left hover:border-white/25 transition-colors cursor-pointer"
-                >
-                  <div className="text-sm font-medium text-white">{u.display_name}</div>
-                  <div className="mt-2 flex items-center justify-between text-xs text-slate-400">
-                    <span className="font-mono">{u.username}</span>
-                    <span className="rounded-md border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-slate-200">
-                      {u.role}
-                    </span>
-                  </div>
-                </motion.button>
-              ))}
-            </div>
-            {loginMut.isError && (
-              <p className="text-xs text-rose-400">{(loginMut.error as Error).message}</p>
-            )}
-          </Glass>
-        </motion.div>
-      </main>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {demoUsersQuery.data?.users.map((u, idx) => (
+                  <motion.button
+                    key={u.id}
+                    type="button"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.05, duration: 0.25 }}
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => loginMut.mutate({ username: u.username, password: 'demo123' })}
+                    className="glass-panel rounded-2xl p-4 text-left cursor-pointer min-w-0"
+                  >
+                    <div className="text-sm font-medium text-white truncate">{u.display_name}</div>
+                    <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-400">
+                      <span className="font-mono truncate">{u.username}</span>
+                      <span className="shrink-0 rounded-md border border-white/10 bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-slate-200">
+                        {u.role}
+                      </span>
+                    </div>
+                  </motion.button>
+                ))}
+              </div>
+              {loginMut.isError && (
+                <p className="text-xs text-rose-400 break-words">{(loginMut.error as Error).message}</p>
+              )}
+            </GlassPanel>
+          </motion.div>
+        </main>
+      </>
     );
   }
 
@@ -196,32 +201,36 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
-      <Glass variant="regular" className="glass-frame rounded-2xl px-5 py-3 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl border border-white/20 bg-white/[0.08] flex items-center justify-center text-white font-semibold tracking-tight">
-            SP
-          </div>
-          <div>
-            <div className="text-sm font-semibold tracking-tight text-white">SyncPulse</div>
-            <div className="text-xs text-slate-400">
-              {user.display_name} · <span className="font-mono text-slate-200">{user.role}</span>
+    <>
+      <AnimatedGlassBackground />
+      <div className="min-h-screen p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+        <GlassPanel className="rounded-2xl px-5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="shrink-0 h-9 w-9 rounded-xl border border-white/20 bg-white/[0.08] flex items-center justify-center text-white font-semibold tracking-tight">
+                SP
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-semibold tracking-tight text-white">SyncPulse</div>
+                <div className="text-xs text-slate-400 truncate">
+                  {user.display_name} · <span className="font-mono text-slate-200">{user.role}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <SegmentedControl
+                size="md"
+                items={navItems}
+                value={tab}
+                onValueChange={(v) => setTab(v as Tab)}
+              />
+              <Button variant="glass" size="md" icon={<LogOut className="h-3.5 w-3.5" />} onClick={logout}>
+                Сменить роль
+              </Button>
             </div>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <SegmentedControl
-            size="md"
-            items={navItems}
-            value={tab}
-            onValueChange={(v) => setTab(v as Tab)}
-          />
-          <Button variant="glass" size="md" icon={<LogOut className="h-3.5 w-3.5" />} onClick={logout}>
-            Сменить роль
-          </Button>
-        </div>
-      </Glass>
+        </GlassPanel>
 
       <AnimatePresence mode="wait">
         {tab === 'tasks' && (
@@ -233,7 +242,7 @@ export default function App() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-5"
           >
-            <Glass variant="regular" className="glass-frame rounded-2xl p-5 space-y-4">
+            <GlassPanel className="rounded-2xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-white flex items-center gap-2">
                   <Plus className="h-4 w-4 text-sky-400" />
@@ -300,15 +309,15 @@ export default function App() {
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="rounded-xl border border-white/15 bg-white/[0.05] px-3.5 py-2 text-xs text-slate-200"
+                    className="rounded-xl border border-white/15 bg-white/[0.05] px-3.5 py-2 text-xs text-slate-200 break-words"
                   >
                     {lastCreateNotice}
                   </motion.div>
                 )}
               </AnimatePresence>
-            </Glass>
+            </GlassPanel>
 
-            <Glass variant="regular" className="glass-frame rounded-2xl p-5 space-y-4">
+            <GlassPanel className="rounded-2xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-white tabular-nums">
@@ -348,11 +357,12 @@ export default function App() {
                   <tbody className="divide-y divide-white/[0.07]">
                     {tasksQuery.data?.items.map((t) => (
                       <tr key={t.id} className="hover:bg-white/[0.04] transition-colors">
-                        <td className="p-3">
+                        <td className="p-3 max-w-[260px]">
                           <button
                             type="button"
                             onClick={() => setSelectedTaskId(t.id)}
-                            className="font-medium text-slate-100 hover:text-sky-300 transition-colors text-left cursor-pointer"
+                            title={t.title}
+                            className="font-medium text-slate-100 hover:text-sky-300 transition-colors text-left cursor-pointer truncate block max-w-full"
                           >
                             {t.title}
                           </button>
@@ -409,7 +419,7 @@ export default function App() {
                   </div>
                 </div>
               )}
-            </Glass>
+            </GlassPanel>
           </motion.div>
         )}
 
@@ -421,7 +431,7 @@ export default function App() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Glass variant="regular" className="glass-frame rounded-2xl p-5 space-y-5">
+            <GlassPanel className="rounded-2xl p-5 space-y-5">
               <div>
                 <h2 className="text-sm font-semibold text-white flex items-center gap-2">
                   <FileCheck2 className="h-4 w-4 text-emerald-400" />
@@ -435,23 +445,23 @@ export default function App() {
 
               {reportQuery.data && (
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs tabular-nums">
-                  <div className="glass-frame rounded-xl p-3.5">
+                  <div className="glass-panel rounded-xl p-3.5">
                     <div className="text-slate-400">Всего заданий</div>
                     <div className="mt-1 text-xl font-semibold text-white">{reportQuery.data.summary.total_tasks}</div>
                   </div>
-                  <div className="glass-frame rounded-xl p-3.5">
+                  <div className="glass-panel rounded-xl p-3.5">
                     <div className="text-slate-400">«Выполнено» у инициатора</div>
                     <div className="mt-1 text-xl font-semibold text-sky-300">
                       {reportQuery.data.summary.initiator_visible_completed}
                     </div>
                   </div>
-                  <div className="glass-frame rounded-xl p-3.5 border-emerald-400/25">
+                  <div className="glass-panel rounded-xl p-3.5 border-emerald-400/25">
                     <div className="text-emerald-200/80">Фактически с результатом</div>
                     <div className="mt-1 text-xl font-semibold text-emerald-300">
                       {reportQuery.data.summary.actual_result_completed}
                     </div>
                   </div>
-                  <div className="glass-frame rounded-xl p-3.5 border-purple-400/25">
+                  <div className="glass-panel rounded-xl p-3.5 border-purple-400/25">
                     <div className="text-purple-200/80">Закрыто без результата</div>
                     <div className="mt-1 text-xl font-semibold text-purple-300">
                       {reportQuery.data.summary.manually_closed_without_result}
@@ -492,7 +502,7 @@ export default function App() {
                   </tbody>
                 </table>
               </div>
-            </Glass>
+            </GlassPanel>
           </motion.div>
         )}
 
@@ -522,6 +532,7 @@ export default function App() {
         </span>
         <span>SyncPulse Prototype</span>
       </footer>
-    </div>
+      </div>
+    </>
   );
 }

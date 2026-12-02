@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Glass, Button } from 'glisse';
+import { Button } from 'glisse';
+import { GlassPanel } from './GlassPanel';
 import { motion } from 'motion/react';
 import { RefreshCw, CheckSquare, Zap, Database, AlertCircle, Play } from 'lucide-react';
 import { apiFetch } from '../api/client';
@@ -127,7 +128,7 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
 
   return (
     <div className="space-y-5">
-      <Glass variant="regular" className="glass-frame rounded-2xl p-5 space-y-4">
+      <GlassPanel className="rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-white flex items-center gap-2">
@@ -183,22 +184,22 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.985 }}
                 onClick={() => setChaosMut.mutate(c.value)}
-                className={`text-left rounded-xl border p-3 transition-colors cursor-pointer ${
+                className={`text-left rounded-xl border p-3 transition-colors cursor-pointer min-w-0 ${
                   active
                     ? 'border-sky-400/60 bg-sky-500/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
-                    : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+                    : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/30 hover:bg-white/[0.06]'
                 }`}
               >
-                <div className="font-mono text-xs font-semibold">{c.label}</div>
-                <div className="mt-1 text-[11px] text-slate-400">{c.hint}</div>
+                <div className="font-mono text-xs font-semibold truncate" title={c.label}>{c.label}</div>
+                <div className="mt-1 text-[11px] text-slate-400 leading-snug">{c.hint}</div>
               </motion.button>
             );
           })}
         </div>
-      </Glass>
+      </GlassPanel>
 
       {mode === 'queue' && (
-        <Glass variant="regular" className="glass-frame rounded-2xl p-5">
+        <GlassPanel className="rounded-2xl p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold text-white tabular-nums">
               Очередь проблем интеграции ({queueQuery.data?.total ?? 0})
@@ -266,11 +267,11 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
               </tbody>
             </table>
           </div>
-        </Glass>
+        </GlassPanel>
       )}
 
       {mode === 'reconciliation' && (
-        <Glass variant="regular" className="glass-frame rounded-2xl p-5 space-y-4">
+        <GlassPanel className="rounded-2xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold text-white">
@@ -281,12 +282,12 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
               </p>
             </div>
             {recQuery.data && (
-              <div className="flex gap-3 text-xs tabular-nums">
-                <div className="glass-frame rounded-xl px-3 py-2">
+              <div className="flex flex-wrap gap-3 text-xs tabular-nums">
+                <div className="glass-panel rounded-xl px-3 py-2">
                   Исполнений в эмуляторе: <strong>{recQuery.data.emulator_summary.total_business_operations}</strong>
                 </div>
                 <div
-                  className={`glass-frame rounded-xl px-3 py-2 ${
+                  className={`glass-panel rounded-xl px-3 py-2 ${
                     recQuery.data.emulator_summary.duplicate_executions === 0
                       ? 'border-emerald-400/30 text-emerald-300'
                       : 'border-rose-400/40 text-rose-300'
@@ -351,7 +352,7 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
               </tbody>
             </table>
           </div>
-        </Glass>
+        </GlassPanel>
       )}
     </div>
   );
