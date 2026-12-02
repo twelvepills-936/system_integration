@@ -25,7 +25,7 @@ func setupTestEnv(t *testing.T) (*pgxpool.Pool, http.Handler, *dispatcher.Dispat
 	t.Helper()
 	dbURL := os.Getenv("TEST_DATABASE_URL")
 	if dbURL == "" {
-		dbURL = "postgres://si_user:si_password@localhost:5432/app_test_db?sslmode=disable"
+		dbURL = "postgres://si_user:si_password@127.0.0.1:55432/app_test_db?sslmode=disable"
 	}
 	emuURL := os.Getenv("TEST_EMULATOR_URL")
 	if emuURL == "" {

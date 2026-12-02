@@ -153,11 +153,12 @@ func (h *Handler) Execute(w http.ResponseWriter, r *http.Request) {
 		_, err = tx.Exec(r.Context(), `
 			UPDATE emulator_executions
 			SET last_operation_id = $2,
-			    received_operation_ids = received_operation_ids || to_jsonb($2::text),
+			    received_operation_ids = received_operation_ids || jsonb_build_array($3::text),
 			    updated_at = NOW()
 			WHERE business_key = $1
-		`, req.BusinessKey, req.OperationID)
+		`, req.BusinessKey, req.OperationID, req.OperationID.String())
 		if err != nil {
+			h.logger.Error("update execution failed", "error", err)
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "update execution failed"})
 			return
 		}
