@@ -142,5 +142,5 @@ export default function Aurora({
     };
   }, [amplitude, blend, colorStops, speed]);
 
-  return <div ref={ctnDom} className="w-full h-full opacity-55" />;
+  return <div ref={ctnDom} className="w-full h-full" />;
 }

@@ -197,20 +197,20 @@ export default function App() {
   const isPrivileged = user.role === 'OPERATOR' || user.role === 'MANAGER';
 
   const navItems = [
-    { value: 'tasks', label: 'Мои задания' },
-    ...(isPrivileged ? [{ value: 'queue', label: 'Очередь оператора' }] : []),
-    { value: 'report', label: 'Отчёт' },
-    ...(isPrivileged ? [{ value: 'reconciliation', label: 'Сверка и эмулятор' }] : []),
+    { value: 'tasks', label: <span className="whitespace-nowrap px-1">Задания</span> },
+    ...(isPrivileged ? [{ value: 'queue', label: <span className="whitespace-nowrap px-1">Очередь</span> }] : []),
+    { value: 'report', label: <span className="whitespace-nowrap px-1">Отчёт</span> },
+    ...(isPrivileged ? [{ value: 'reconciliation', label: <span className="whitespace-nowrap px-1">Сверка</span> }] : []),
   ];
 
   return (
     <>
       <AnimatedGlassBackground />
       <div className="min-h-screen p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
-        <GlassPanel className="rounded-2xl px-5 py-3">
+        <GlassPanel className="rounded-2xl px-6 py-3.5">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="shrink-0 h-9 w-9 rounded-xl border border-white/20 bg-white/[0.08] flex items-center justify-center text-white font-semibold tracking-tight">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="shrink-0 h-10 w-10 rounded-xl border border-white/20 bg-white/[0.08] flex items-center justify-center text-sm text-white font-semibold tracking-tight">
                 SP
               </div>
               <div className="min-w-0">
@@ -221,14 +221,14 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <SegmentedControl
-                size="md"
+                size="lg"
                 items={navItems}
                 value={tab}
                 onValueChange={(v) => setTab(v as Tab)}
               />
-              <Button variant="glass" size="md" icon={<LogOut className="h-3.5 w-3.5" />} onClick={logout}>
+              <Button variant="glass" size="lg" icon={<LogOut className="h-3.5 w-3.5" />} onClick={logout}>
                 Сменить роль
               </Button>
             </div>
@@ -245,8 +245,8 @@ export default function App() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-5"
           >
-            <GlassPanel className="rounded-2xl p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <GlassPanel className="rounded-2xl p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold text-white flex items-center gap-2">
                   <Plus className="h-4 w-4 text-sky-400" />
                   Новое поручение
@@ -256,20 +256,22 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1.5">Название поручения</label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="min-w-0">
+                  <label className="block text-xs font-medium text-slate-300 mb-2">Название поручения</label>
                   <Input
-                    size="md"
+                    size="lg"
+                    style={{ width: '100%' }}
                     value={title}
                     onValueChange={setTitle}
                     placeholder="Например: Перевод средств #101"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1.5">Параметры (JSON)</label>
+                <div className="min-w-0">
+                  <label className="block text-xs font-medium text-slate-300 mb-2">Параметры (JSON)</label>
                   <Input
-                    size="md"
+                    size="lg"
+                    style={{ width: '100%' }}
                     value={payloadText}
                     onValueChange={setPayloadText}
                     placeholder='{"amount": 1500}'
@@ -277,8 +279,8 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                <div className="flex flex-wrap items-center gap-3">
                   <Button
                     variant="filled"
                     size="md"
@@ -300,7 +302,7 @@ export default function App() {
                   </Button>
                 </div>
 
-                <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                <label className="inline-flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
                   <Checkbox checked={forcePermanentErr} onCheckedChange={setForcePermanentErr} />
                   <span>Отвергаемый формат (тест ошибки 422, D05)</span>
                 </label>
