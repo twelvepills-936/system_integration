@@ -5,6 +5,7 @@ build/
 *.exe
 *.test
 *.out
+*.tsbuildinfo
 
 # Dependencies
 frontend/node_modules/
