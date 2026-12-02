@@ -5,6 +5,7 @@ import { AnimatedGlassBackground } from './components/AnimatedGlassBackground';
 import BlurText from './components/reactbits/BlurText';
 import { Button, SegmentedControl, Input, SearchField, Checkbox } from 'glisse';
 import { AnimatePresence, motion } from 'motion/react';
+import AnimatedContent from './components/reactbits/AnimatedContent';
 import { LogOut, Plus, CopyCheck, FileCheck2, Layers, Shield, Send } from 'lucide-react';
 import { apiFetch, getStoredToken, setStoredToken } from './api/client';
 import { Task, User } from './types';
@@ -235,15 +236,9 @@ export default function App() {
           </div>
         </GlassPanel>
 
-      <AnimatePresence>
-        {tab === 'tasks' && (
-          <motion.div
-            key="tasks"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-5"
-          >
+      {tab === 'tasks' && (
+        <div className="space-y-5">
+          <AnimatedContent delay={0} duration={0.26}>
             <GlassPanel className="rounded-2xl p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold text-white flex items-center gap-2">
@@ -320,7 +315,9 @@ export default function App() {
                 )}
               </AnimatePresence>
             </GlassPanel>
+          </AnimatedContent>
 
+          <AnimatedContent delay={0.07} duration={0.3}>
             <GlassPanel className="rounded-2xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -424,17 +421,13 @@ export default function App() {
                 </div>
               )}
             </GlassPanel>
-          </motion.div>
-        )}
+          </AnimatedContent>
+        </div>
+      )}
 
-        {tab === 'report' && (
-          <motion.div
-            key="report"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <GlassPanel className="rounded-2xl p-5 space-y-5">
+      {tab === 'report' && (
+        <AnimatedContent delay={0} duration={0.28}>
+          <GlassPanel className="rounded-2xl p-5 space-y-5">
               <div>
                 <h2 className="text-sm font-semibold text-white flex items-center gap-2">
                   <FileCheck2 className="h-4 w-4 text-emerald-400" />
@@ -506,20 +499,12 @@ export default function App() {
                 </table>
               </div>
             </GlassPanel>
-          </motion.div>
-        )}
+        </AnimatedContent>
+      )}
 
-        {(tab === 'queue' || tab === 'reconciliation') && isPrivileged && (
-          <motion.div
-            key={tab}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <OperatorEmulatorPanel mode={tab} onSelectTask={setSelectedTaskId} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {(tab === 'queue' || tab === 'reconciliation') && isPrivileged && (
+        <OperatorEmulatorPanel mode={tab} onSelectTask={setSelectedTaskId} />
+      )}
 
       <TaskDetailDialog
         taskId={selectedTaskId}

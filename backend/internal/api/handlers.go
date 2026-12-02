@@ -509,7 +509,7 @@ func (h *Handler) OperatorQueue(w http.ResponseWriter, r *http.Request) {
 		    ELSE 3
 		  END,
 		  t.updated_at DESC
-		LIMIT 200
+		LIMIT 50
 	`)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})

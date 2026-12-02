@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from 'glisse';
 import { GlassPanel } from './GlassPanel';
+import AnimatedContent from './reactbits/AnimatedContent';
 import { motion } from 'motion/react';
 import { RefreshCw, CheckSquare, Zap, Database, AlertCircle, Play } from 'lucide-react';
 import { apiFetch } from '../api/client';
@@ -128,7 +129,8 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
 
   return (
     <div className="space-y-5">
-      <GlassPanel className="rounded-2xl p-5 space-y-4">
+      <AnimatedContent delay={0} duration={0.26}>
+        <GlassPanel className="rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-white flex items-center gap-2">
@@ -197,8 +199,10 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
           })}
         </div>
       </GlassPanel>
+      </AnimatedContent>
 
       {mode === 'queue' && (
+        <AnimatedContent delay={0.07} duration={0.3}>
         <GlassPanel className="rounded-2xl p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold text-white tabular-nums">
@@ -236,23 +240,20 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
                     <td className="p-3 max-w-xs truncate text-rose-300">{t.last_error || '—'}</td>
                     <td className="p-3 text-right whitespace-nowrap">
                       <div className="inline-flex gap-2">
-                        <Button
-                          variant="glass"
-                          size="sm"
-                          icon={<RefreshCw className="h-3 w-3" />}
+                        <button
+                          type="button"
                           onClick={() => retryMut.mutate(t.id)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 text-xs font-medium text-sky-200 hover:bg-sky-500/25 transition-colors cursor-pointer"
                         >
-                          Повторить
-                        </Button>
-                        <Button
-                          variant="glass"
-                          size="sm"
-                          tint="#a855f7"
-                          icon={<CheckSquare className="h-3 w-3" />}
+                          <RefreshCw className="h-3 w-3" /> Повторить
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => closeMut.mutate(t.id)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-purple-400/30 bg-purple-500/15 px-2.5 py-1 text-xs font-medium text-purple-200 hover:bg-purple-500/25 transition-colors cursor-pointer"
                         >
-                          Считать выполненным
-                        </Button>
+                          <CheckSquare className="h-3 w-3" /> Считать выполненным
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -268,9 +269,11 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
             </table>
           </div>
         </GlassPanel>
+        </AnimatedContent>
       )}
 
       {mode === 'reconciliation' && (
+        <AnimatedContent delay={0.07} duration={0.3}>
         <GlassPanel className="rounded-2xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -353,6 +356,7 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
             </table>
           </div>
         </GlassPanel>
+        </AnimatedContent>
       )}
     </div>
   );
