@@ -9,7 +9,9 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 1,
+      staleTime: 2500,
       refetchOnWindowFocus: false,
+      placeholderData: (prev: unknown) => prev,
     },
   },
 });

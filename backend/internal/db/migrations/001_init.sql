@@ -55,6 +55,11 @@ CREATE INDEX IF NOT EXISTS idx_tasks_actual_result
     ON tasks (has_actual_result, last_result_received_at DESC)
     WHERE has_actual_result = TRUE;
 
+CREATE INDEX IF NOT EXISTS idx_tasks_operator_queue
+    ON tasks (updated_at DESC)
+    WHERE delivery_status IN ('FAILED_PERMANENT', 'RETRYING')
+       OR (delivery_status = 'ACCEPTED' AND has_actual_result = FALSE);
+
 CREATE TABLE IF NOT EXISTS dispatch_operations (
     operation_id UUID PRIMARY KEY,
     task_id UUID NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,

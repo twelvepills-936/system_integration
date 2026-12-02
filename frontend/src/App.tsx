@@ -235,14 +235,13 @@ export default function App() {
           </div>
         </GlassPanel>
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {tab === 'tasks' && (
           <motion.div
             key="tasks"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-5"
           >
             <GlassPanel className="rounded-2xl p-6 space-y-5">
@@ -431,10 +430,9 @@ export default function App() {
         {tab === 'report' && (
           <motion.div
             key="report"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
           >
             <GlassPanel className="rounded-2xl p-5 space-y-5">
               <div>
@@ -514,10 +512,9 @@ export default function App() {
         {(tab === 'queue' || tab === 'reconciliation') && isPrivileged && (
           <motion.div
             key={tab}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
           >
             <OperatorEmulatorPanel mode={tab} onSelectTask={setSelectedTaskId} />
           </motion.div>
