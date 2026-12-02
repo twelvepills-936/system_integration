@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { X, RefreshCw, CheckSquare, CheckCircle2, Clock } from 'lucide-react';
-import { Button } from 'glisse';
+import { Button, Input } from 'glisse';
 import { apiFetch } from '../api/client';
 import { AuditLog, DispatchOperation, IncomingResult, Role, Task } from '../types';
 import { InitiatorStatusBadge, TechnicalStatusBadge } from './StatusBadge';
@@ -172,29 +172,35 @@ export function TaskDetailDialog({ taskId, userRole, onClose }: Props) {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
+                    variant="filled"
+                    size="sm"
+                    loading={retryMut.isPending}
+                    icon={<RefreshCw className="h-3.5 w-3.5" />}
                     onClick={() => retryMut.mutate()}
                     disabled={retryMut.isPending || data.task.delivery_status === 'MANUALLY_CLOSED'}
                   >
-                    <span className="inline-flex items-center gap-1.5 text-xs">
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      Повторить вручную (новый operation_id)
-                    </span>
+                    Повторить вручную (новый operation_id)
                   </Button>
                 </div>
                 {data.task.delivery_status !== 'MANUALLY_CLOSED' && (
                   <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-white/10">
-                    <input
-                      type="text"
-                      value={closeNote}
-                      onChange={(e) => setCloseNote(e.target.value)}
-                      placeholder="Причина закрытия (необязательно)..."
-                      className="flex-1 rounded-lg border border-white/15 bg-slate-900/70 px-3 py-2 text-xs text-white placeholder:text-slate-500"
-                    />
-                    <Button onClick={() => closeMut.mutate()} disabled={closeMut.isPending}>
-                      <span className="inline-flex items-center gap-1.5 text-xs text-purple-200">
-                        <CheckSquare className="h-3.5 w-3.5" />
-                        Считать выполненным
-                      </span>
+                    <div className="flex-1">
+                      <Input
+                        size="sm"
+                        value={closeNote}
+                        onValueChange={setCloseNote}
+                        placeholder="Причина закрытия (необязательно)..."
+                      />
+                    </div>
+                    <Button
+                      variant="glass"
+                      size="sm"
+                      tint="#a855f7"
+                      loading={closeMut.isPending}
+                      icon={<CheckSquare className="h-3.5 w-3.5" />}
+                      onClick={() => closeMut.mutate()}
+                    >
+                      Считать выполненным
                     </Button>
                   </div>
                 )}

@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Glass, Button } from 'glisse';
-import { RefreshCw, CheckSquare, Zap, Database, AlertCircle } from 'lucide-react';
+import { motion } from 'motion/react';
+import { RefreshCw, CheckSquare, Zap, Database, AlertCircle, Play } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ChaosMode, ReconciliationItem, Task } from '../types';
 import { TechnicalStatusBadge } from './StatusBadge';
@@ -17,11 +19,12 @@ const CHAOS_MODES: { value: ChaosMode; label: string; hint: string }[] = [
   { value: 'TRANSIENT_ERROR', label: 'TRANSIENT_ERROR (502)', hint: 'Временная ошибка шлюза' },
   { value: 'PERMANENT_ERROR', label: 'PERMANENT_ERROR (422)', hint: 'D05: отвергнуто, попадает в очередь оператора' },
   { value: 'DELAY_RESULT', label: 'DELAY_RESULT', hint: 'Приём сразу, результат с задержкой 2.5с' },
-  { value: 'DUPLICATE_AND_OUT_OF_ORDER', label: 'DUPLICATE_AND_OUT_OF_ORDER', hint: 'D04: дубль + более старый ответ приходит последним' },
+  { value: 'DUPLICATE_AND_OUT_OF_ORDER', label: 'DUPLICATE_AND_OUT_OF_ORDER', hint: 'D04: дубль + старый ответ приходит последним' },
 ];
 
 export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
   const queryClient = useQueryClient();
+  const [demoNotice, setDemoNotice] = useState<string | null>(null);
 
   const queueQuery = useQuery({
     queryKey: ['operator-queue'],
@@ -90,29 +93,82 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
     },
   });
 
+  const runDemoScenario = async (scenario: 'D03' | 'D04' | 'D05') => {
+    const key = crypto.randomUUID ? crypto.randomUUID() : `demo-${Date.now()}`;
+    if (scenario === 'D03') {
+      await setChaosMut.mutateAsync('DROP_RESPONSE_AFTER_EXEC');
+      const res = await apiFetch<{ task: Task }>('/api/v1/tasks', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': key },
+        body: JSON.stringify({ title: 'Демо D03: Потеря ответа после исполнения', payload: { demo: 'D03' } }),
+      });
+      setDemoNotice(`Создано задание ${res.task.id} в режиме DROP_RESPONSE_AFTER_EXEC. Через 2 сек верните NORMAL и проверьте сверку (execution_count=1).`);
+      onSelectTask(res.task.id);
+    } else if (scenario === 'D04') {
+      await setChaosMut.mutateAsync('DUPLICATE_AND_OUT_OF_ORDER');
+      const res = await apiFetch<{ task: Task }>('/api/v1/tasks', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': key },
+        body: JSON.stringify({ title: 'Демо D04: Дубли и порядок результатов', payload: { demo: 'D04' } }),
+      });
+      setDemoNotice(`Создано задание ${res.task.id} в режиме DUPLICATE_AND_OUT_OF_ORDER. Через 2 сек откройте детали — последний пришедший ответ победит.`);
+      onSelectTask(res.task.id);
+    } else {
+      const res = await apiFetch<{ task: Task }>('/api/v1/tasks', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': key },
+        body: JSON.stringify({ title: 'Демо D05: Отвергнутая заявка (422)', payload: { force_error: 'PERMANENT' } }),
+      });
+      setDemoNotice(`Создано задание ${res.task.id} с ошибкой 422 — оно попадёт в очередь оператора без авторетраев.`);
+    }
+    queryClient.invalidateQueries({ queryKey: ['operator-queue'] });
+    queryClient.invalidateQueries({ queryKey: ['tasks'] });
+  };
+
   return (
-    <div className="space-y-6">
-      <Glass className="rounded-2xl border border-white/15 bg-white/5 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div className="space-y-5">
+      <Glass variant="regular" className="glass-frame rounded-2xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-white flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
               <Zap className="h-4 w-4 text-amber-400" />
-              Управление внешним эмулятором (D08)
+              Управление внешним эмулятором (D08) и демо-сценарии
             </h2>
-            <p className="text-xs text-slate-400">
-              Переключайте режим сбоев эмулятора, чтобы вживую проверить поведение системы и сверку.
+            <p className="text-xs text-slate-400 mt-0.5">
+              Переключайте режим сбоев эмулятора или запускайте готовые сценарии проверки в 1 клик.
             </p>
           </div>
-          <Button onClick={() => seedMut.mutate()} disabled={seedMut.isPending}>
-            <span className="inline-flex items-center gap-1.5 text-xs">
-              <Database className="h-3.5 w-3.5" />
-              {seedMut.isPending ? 'Загрузка...' : 'Загрузить 5 000 демо-записей'}
-            </span>
+          <Button
+            variant="glass"
+            size="sm"
+            loading={seedMut.isPending}
+            icon={<Database className="h-3.5 w-3.5" />}
+            onClick={() => seedMut.mutate()}
+          >
+            Загрузить 5 000 демо-записей
           </Button>
         </div>
 
+        <div className="flex flex-wrap gap-2">
+          <Button variant="glass" size="sm" icon={<Play className="h-3 w-3" />} onClick={() => runDemoScenario('D03')}>
+            Демо D03: Потеря ответа
+          </Button>
+          <Button variant="glass" size="sm" icon={<Play className="h-3 w-3" />} onClick={() => runDemoScenario('D04')}>
+            Демо D04: Дубль и порядок
+          </Button>
+          <Button variant="glass" size="sm" icon={<Play className="h-3 w-3" />} onClick={() => runDemoScenario('D05')}>
+            Демо D05: Ошибка 422 в очередь
+          </Button>
+        </div>
+
+        {demoNotice && (
+          <div className="rounded-xl border border-sky-400/25 bg-sky-500/10 px-3.5 py-2 text-xs text-sky-200">
+            {demoNotice}
+          </div>
+        )}
+
         {seedMut.data && (
-          <div className="mb-4 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
+          <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-200 tabular-nums">
             Загружено {seedMut.data.seeded_count} записей за {seedMut.data.duration_ms} мс.
           </div>
         )}
@@ -121,28 +177,30 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
           {CHAOS_MODES.map((c) => {
             const active = chaosQuery.data?.mode === c.value;
             return (
-              <button
+              <motion.button
                 key={c.value}
                 type="button"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.985 }}
                 onClick={() => setChaosMut.mutate(c.value)}
-                className={`text-left rounded-xl border p-3 transition ${
+                className={`text-left rounded-xl border p-3 transition-colors cursor-pointer ${
                   active
-                    ? 'border-sky-400 bg-sky-500/20 text-white'
-                    : 'border-white/10 bg-slate-900/50 text-slate-300 hover:border-white/25'
+                    ? 'border-sky-400/60 bg-sky-500/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                    : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
                 }`}
               >
                 <div className="font-mono text-xs font-semibold">{c.label}</div>
                 <div className="mt-1 text-[11px] text-slate-400">{c.hint}</div>
-              </button>
+              </motion.button>
             );
           })}
         </div>
       </Glass>
 
       {mode === 'queue' && (
-        <Glass className="rounded-2xl border border-white/15 bg-white/5 p-5">
+        <Glass variant="regular" className="glass-frame rounded-2xl p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-sm font-semibold text-white tabular-nums">
               Очередь проблем интеграции ({queueQuery.data?.total ?? 0})
             </h2>
           </div>
@@ -150,21 +208,21 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
             <table className="si-table text-left text-xs">
               <thead>
                 <tr className="border-b border-white/10 text-slate-400">
-                  <th className="p-3">Задание</th>
-                  <th className="p-3">Статус</th>
-                  <th className="p-3">Попытки</th>
-                  <th className="p-3">Последняя ошибка</th>
-                  <th className="p-3 text-right">Действия</th>
+                  <th className="p-3 font-medium">Задание</th>
+                  <th className="p-3 font-medium">Статус</th>
+                  <th className="p-3 font-medium">Попытки</th>
+                  <th className="p-3 font-medium">Последняя ошибка</th>
+                  <th className="p-3 font-medium text-right">Действия</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-white/[0.07]">
                 {queueQuery.data?.items.map((t) => (
-                  <tr key={t.id} className="hover:bg-white/5">
+                  <tr key={t.id} className="hover:bg-white/[0.04] transition-colors">
                     <td className="p-3">
                       <button
                         type="button"
                         onClick={() => onSelectTask(t.id)}
-                        className="font-medium text-sky-300 hover:underline text-left"
+                        className="font-medium text-slate-100 hover:text-sky-300 text-left cursor-pointer"
                       >
                         {t.title}
                       </button>
@@ -173,23 +231,28 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
                     <td className="p-3">
                       <TechnicalStatusBadge status={t.delivery_status} />
                     </td>
-                    <td className="p-3 font-mono">{t.retry_count}</td>
+                    <td className="p-3 font-mono tabular-nums">{t.retry_count}</td>
                     <td className="p-3 max-w-xs truncate text-rose-300">{t.last_error || '—'}</td>
-                    <td className="p-3 text-right space-x-2 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => retryMut.mutate(t.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 text-sky-200 hover:bg-sky-500/25"
-                      >
-                        <RefreshCw className="h-3 w-3" /> Повторить
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => closeMut.mutate(t.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-purple-400/30 bg-purple-500/15 px-2.5 py-1 text-purple-200 hover:bg-purple-500/25"
-                      >
-                        <CheckSquare className="h-3 w-3" /> Считать выполненным
-                      </button>
+                    <td className="p-3 text-right whitespace-nowrap">
+                      <div className="inline-flex gap-2">
+                        <Button
+                          variant="glass"
+                          size="sm"
+                          icon={<RefreshCw className="h-3 w-3" />}
+                          onClick={() => retryMut.mutate(t.id)}
+                        >
+                          Повторить
+                        </Button>
+                        <Button
+                          variant="glass"
+                          size="sm"
+                          tint="#a855f7"
+                          icon={<CheckSquare className="h-3 w-3" />}
+                          onClick={() => closeMut.mutate(t.id)}
+                        >
+                          Считать выполненным
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -207,26 +270,26 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
       )}
 
       {mode === 'reconciliation' && (
-        <Glass className="rounded-2xl border border-white/15 bg-white/5 p-5 space-y-4">
+        <Glass variant="regular" className="glass-frame rounded-2xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-sm font-semibold text-white">
                 Сверка двух систем: Приложение vs Эмулятор (D07 / D08)
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-400 mt-0.5">
                 Независимый счётчик бизнес-исполнений в эмуляторе подтверждает отсутствие двойного выполнения.
               </p>
             </div>
             {recQuery.data && (
-              <div className="flex gap-3 text-xs">
-                <div className="rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2">
+              <div className="flex gap-3 text-xs tabular-nums">
+                <div className="glass-frame rounded-xl px-3 py-2">
                   Исполнений в эмуляторе: <strong>{recQuery.data.emulator_summary.total_business_operations}</strong>
                 </div>
                 <div
-                  className={`rounded-xl border px-3 py-2 ${
+                  className={`glass-frame rounded-xl px-3 py-2 ${
                     recQuery.data.emulator_summary.duplicate_executions === 0
-                      ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
-                      : 'border-rose-400/40 bg-rose-500/15 text-rose-300'
+                      ? 'border-emerald-400/30 text-emerald-300'
+                      : 'border-rose-400/40 text-rose-300'
                   }`}
                 >
                   Дублей исполнения (D03): <strong>{recQuery.data.emulator_summary.duplicate_executions}</strong>
@@ -246,22 +309,22 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
             <table className="si-table text-left text-xs">
               <thead>
                 <tr className="border-b border-white/10 text-slate-400">
-                  <th className="p-3">Задание</th>
-                  <th className="p-3">Статус в приложении</th>
-                  <th className="p-3">Факт. результат</th>
-                  <th className="p-3">В эмуляторе</th>
-                  <th className="p-3">Исполнений / Запросов</th>
-                  <th className="p-3">Расхождение</th>
+                  <th className="p-3 font-medium">Задание</th>
+                  <th className="p-3 font-medium">Статус в приложении</th>
+                  <th className="p-3 font-medium">Факт. результат</th>
+                  <th className="p-3 font-medium">В эмуляторе</th>
+                  <th className="p-3 font-medium">Исполнений / Запросов</th>
+                  <th className="p-3 font-medium">Расхождение</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-white/[0.07]">
                 {recQuery.data?.items.map((item) => (
-                  <tr key={item.task_id} className="hover:bg-white/5">
+                  <tr key={item.task_id} className="hover:bg-white/[0.04] transition-colors">
                     <td className="p-3">
                       <button
                         type="button"
                         onClick={() => onSelectTask(item.task_id)}
-                        className="font-medium text-sky-300 hover:underline text-left"
+                        className="font-medium text-slate-100 hover:text-sky-300 text-left cursor-pointer"
                       >
                         {item.title}
                       </button>
@@ -269,15 +332,15 @@ export function OperatorEmulatorPanel({ mode, onSelectTask }: Props) {
                     <td className="p-3 font-mono">{item.app_delivery_status}</td>
                     <td className="p-3">{item.has_actual_result ? 'Да' : 'Нет'}</td>
                     <td className="p-3">{item.in_emulator ? item.emulator_status : 'Нет'}</td>
-                    <td className="p-3 font-mono">
+                    <td className="p-3 font-mono tabular-nums">
                       {item.emulator_execution_count} / {item.emulator_received_operations}
                     </td>
                     <td className="p-3">
                       <span
-                        className={`rounded px-2 py-0.5 font-mono text-[11px] ${
+                        className={`rounded-md border px-2 py-0.5 font-mono text-[11px] ${
                           item.discrepancy === 'MATCHED'
-                            ? 'bg-emerald-500/15 text-emerald-300'
-                            : 'bg-amber-500/15 text-amber-300'
+                            ? 'border-emerald-400/25 bg-emerald-500/10 text-emerald-300'
+                            : 'border-amber-400/25 bg-amber-500/10 text-amber-300'
                         }`}
                       >
                         {item.discrepancy}
