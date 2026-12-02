@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.16), transparent 36%),
+    radial-gradient(circle at 86% 12%, rgba(16, 185, 129, 0.14), transparent 34%),
+    radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.14), transparent 42%),
+    #020617;
+  min-height: 100vh;
+}
+
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 72vh);
+  container-type: inline-size;
+}
+
+.si-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.si-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(12px);
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(760px, calc(100vw - 2rem));
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 1.25rem;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  backdrop-filter: blur(22px);
+  padding: 0;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.65);
+}
+
+dialog::backdrop {
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
