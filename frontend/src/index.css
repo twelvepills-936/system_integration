@@ -2,31 +2,73 @@
 
 :root {
   color-scheme: dark;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-family: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.font-mono,
+code,
+pre {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
-  background-color: #090b10;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(120, 165, 255, 0.14), transparent),
-    radial-gradient(ellipse 50% 40% at 88% 85%, rgba(52, 211, 153, 0.08), transparent),
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-color: #07090f;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.glass-frame {
-  border: 1px solid rgba(255, 255, 255, 0.09);
+/* Enhanced Liquid Glass panel with hover border highlight & cursor spotlight */
+.glass-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(17, 23, 36, 0.44) 48%,
+    rgba(10, 14, 22, 0.56) 100%
+  );
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-    0 18px 40px -20px rgba(0, 0, 0, 0.7);
-  background: rgba(15, 19, 28, 0.48);
-  backdrop-filter: blur(22px) saturate(140%);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+    0 20px 48px -22px rgba(0, 0, 0, 0.78);
+  transition:
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(125, 211, 252, 0.14),
+    rgba(167, 139, 250, 0.06) 40%,
+    transparent 70%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(148, 210, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 24px 0 rgba(125, 211, 252, 0.06),
+    0 26px 56px -20px rgba(2, 132, 199, 0.28);
+}
+
+.glass-panel:hover::before {
+  opacity: 1;
 }
 
 .table-wrapper {
@@ -42,7 +84,7 @@ body {
 }
 
 .table-wrapper::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 999px;
 }
 
@@ -56,8 +98,8 @@ body {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background: rgba(13, 17, 25, 0.88);
-  backdrop-filter: blur(14px);
+  background: rgba(11, 15, 24, 0.82);
+  backdrop-filter: blur(18px);
 }
 
 dialog:modal {
@@ -65,20 +107,21 @@ dialog:modal {
   margin: auto;
   max-width: min(760px, calc(100vw - 2rem));
   width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 1.35rem;
-  background: rgba(13, 17, 25, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 1.4rem;
+  background: linear-gradient(155deg, rgba(22, 29, 44, 0.78), rgba(10, 14, 22, 0.88));
   color: #f8fafc;
-  backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(34px) saturate(165%);
+  -webkit-backdrop-filter: blur(34px) saturate(165%);
   padding: 0;
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.15),
-    0 32px 72px -16px rgba(0, 0, 0, 0.8);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    0 36px 80px -18px rgba(0, 0, 0, 0.85);
 }
 
 dialog::backdrop {
-  background: rgba(4, 6, 12, 0.68);
-  backdrop-filter: blur(8px);
+  background: rgba(4, 6, 12, 0.65);
+  backdrop-filter: blur(10px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
