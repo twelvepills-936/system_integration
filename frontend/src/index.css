@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font-family: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   scrollbar-gutter: stable;
 }
@@ -13,7 +13,8 @@ pre {
 }
 
 body {
-  background-color: #070a12;
+  background-color: #f7f8fa;
+  color: #0f172a;
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -22,41 +23,23 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Genuine Apple-style Liquid Glass panel */
-.glass-panel {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.09) 0%,
-    rgba(255, 255, 255, 0.03) 50%,
-    rgba(255, 255, 255, 0.05) 100%
-  ) !important;
-  backdrop-filter: blur(22px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
-    0 18px 42px -18px rgba(0, 0, 0, 0.65) !important;
-  transition:
-    border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+.surface-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.glass-panel:hover {
-  border-color: rgba(255, 255, 255, 0.30) !important;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.44),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.10),
-    0 24px 52px -18px rgba(0, 0, 0, 0.78) !important;
+.surface-card-interactive:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 .table-wrapper {
   overflow: auto;
   max-inline-size: 100%;
-  max-block-size: min(560px, 72vh);
+  max-block-size: min(560px, 70vh);
   container-type: inline-size;
 }
 
@@ -66,7 +49,7 @@ body {
 }
 
 .table-wrapper::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: #cbd5e1;
   border-radius: 999px;
 }
 
@@ -80,8 +63,7 @@ body {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background: rgba(12, 17, 28, 0.72);
-  backdrop-filter: blur(16px);
+  background: #f8fafc;
 }
 
 dialog:modal {
@@ -89,21 +71,17 @@ dialog:modal {
   margin: auto;
   max-width: min(760px, calc(100vw - 2rem));
   width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 1.4rem;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.10), rgba(14, 19, 32, 0.78));
-  color: #f8fafc;
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0f172a;
   padding: 0;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
-    0 36px 80px -18px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.22);
 }
 
 dialog::backdrop {
-  background: rgba(4, 6, 12, 0.60);
-  backdrop-filter: blur(10px);
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
