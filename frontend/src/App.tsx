@@ -543,7 +543,7 @@ export default function App() {
                       <td className="px-4 py-3 text-slate-600">{t.initiator_name}</td>
                       <td className="px-4 py-3 font-mono text-emerald-700">{t.actual_result_status}</td>
                       <td className="px-4 py-3 text-slate-500 tabular-nums whitespace-nowrap">
-                        {t.last_result_received_at ? new Date(t.last_result_received_at).toLocaleString()}
+                        {t.last_result_received_at ? new Date(t.last_result_received_at).toLocaleString() : '—'}
                       </td>
                     </tr>
                   ))}
