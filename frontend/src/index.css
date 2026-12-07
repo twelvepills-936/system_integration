@@ -1,22 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
-  font-family: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+  --font-display: "Unbounded", "Manrope", system-ui, sans-serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bg: #0d0f17;
+  --bg-elevated: #131622;
+  --border: rgba(242, 229, 198, 0.12);
+  --border-strong: rgba(242, 229, 198, 0.24);
+  --text: #f2efe9;
+  --text-muted: #a8a49c;
+  --accent: #748ffc;
+  --accent-gold: #e9c46a;
+
+  font-family: var(--font-sans);
   scrollbar-gutter: stable;
 }
 
-.font-mono,
-code,
-pre {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  overscroll-behavior-x: none;
 }
 
 body {
-  background-color: #f7f8fa;
-  color: #0f172a;
-  min-height: 100vh;
-  overflow-x: hidden;
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono,
+.font-mono-tech,
+code,
+pre {
+  font-family: var(--font-mono);
 }
 
 .tabular-nums {
@@ -24,16 +50,17 @@ body {
 }
 
 .surface-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  background: rgba(19, 22, 34, 0.78);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px -16px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
 }
 
 .surface-card-interactive:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  border-color: var(--border-strong);
+  box-shadow: 0 18px 48px -18px rgba(76, 110, 245, 0.16);
 }
 
 .table-wrapper {
@@ -49,8 +76,12 @@ body {
 }
 
 .table-wrapper::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgba(242, 229, 198, 0.2);
   border-radius: 999px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .si-table {
@@ -63,25 +94,30 @@ body {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background: #f8fafc;
+  background: #161a29;
+}
+
+:where(a:any-link, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
-  max-width: min(760px, calc(100vw - 2rem));
+  max-width: min(780px, calc(100vw - 2rem));
   width: 100%;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  background: #ffffff;
-  color: #0f172a;
+  border: 1px solid rgba(242, 229, 198, 0.18);
+  border-radius: 18px;
+  background: #11131d;
+  color: #f2efe9;
   padding: 0;
-  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 32px 80px -16px rgba(0, 0, 0, 0.78);
 }
 
 dialog::backdrop {
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(3px);
+  background: rgba(6, 8, 13, 0.76);
+  backdrop-filter: blur(8px);
   overflow: hidden;
   overscroll-behavior: contain;
 }

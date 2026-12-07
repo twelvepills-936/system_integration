@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { motion } from 'motion/react';
+import { motion, MotionConfig } from 'motion/react';
 import {
   LogOut,
   Plus,
@@ -12,12 +12,14 @@ import {
   AlertTriangle,
   GitCompareArrows,
   Search,
+  ArrowUpRight,
 } from 'lucide-react';
 import { apiFetch, getStoredToken, setStoredToken } from './api/client';
 import { Task, User } from './types';
 import { InitiatorStatusBadge, TechnicalStatusBadge } from './components/StatusBadge';
 import { TaskDetailDialog } from './components/TaskDetailDialog';
 import { OperatorEmulatorPanel } from './components/OperatorEmulatorPanel';
+import { AmbientField } from './components/AmbientField';
 
 type Tab = 'tasks' | 'queue' | 'report' | 'reconciliation';
 
@@ -143,66 +145,81 @@ export default function App() {
 
   if (!token || !meQuery.data) {
     return (
-      <main className="min-h-screen flex items-center justify-center p-6 bg-[#F7F8FA]">
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className="surface-card w-full max-w-xl p-8 space-y-6"
-        >
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
-              <Shield className="h-3.5 w-3.5 text-blue-600" />
-              SyncPulse · Контроль интеграционного обмена
-            </div>
-            <h1 className="mt-4 text-xl font-semibold tracking-tight text-slate-900">
-              Вход в рабочее пространство
-            </h1>
-            <p className="mt-1.5 text-sm text-slate-500">
-              Выберите демонстрационную роль (пароль для всех:{' '}
-              <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-800">demo123</code>).
-              Разделение прав проверяется на сервере.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {demoUsersQuery.data?.users.map((u) => (
-              <button
-                key={u.id}
-                type="button"
-                onClick={() => loginMut.mutate({ username: u.username, password: 'demo123' })}
-                className="surface-card surface-card-interactive p-4 text-left cursor-pointer min-w-0"
-              >
-                <div className="text-sm font-semibold text-slate-900 truncate">{u.display_name}</div>
-                <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500">
-                  <span className="font-mono truncate">{u.username}</span>
-                  <span className="shrink-0 rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-700">
-                    {u.role}
-                  </span>
+      <MotionConfig reducedMotion="user">
+        <div className="relative min-h-dvh bg-[#0d0f17] text-[#f2efe9]">
+          <AmbientField />
+          <main className="relative z-10 min-h-dvh flex items-center justify-center p-6">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full max-w-2xl space-y-8"
+            >
+              <div className="space-y-4">
+                <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#e9c46a]">
+                  <Shield className="h-3.5 w-3.5 text-[#748ffc]" />
+                  SYNCPULSE // INTEGRATION OPS · D01–D08
                 </div>
-              </button>
-            ))}
-          </div>
-          {loginMut.isError && (
-            <p className="text-xs text-rose-600 break-words">{(loginMut.error as Error).message}</p>
-          )}
-        </motion.div>
-      </main>
+                <h1 className="font-display text-3xl sm:text-5xl font-extrabold uppercase leading-[0.98] tracking-tight text-[#f2e5c6]">
+                  Контроль интеграции
+                </h1>
+                <p className="max-w-xl text-sm sm:text-base text-[#a8a49c] leading-relaxed">
+                  Выберите демонстрационную роль для входа (пароль для всех:{' '}
+                  <code className="rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-[#f2e5c6]">demo123</code>).
+                  Разделение прав проверяется на сервере.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {demoUsersQuery.data?.users.map((u, idx) => (
+                  <motion.button
+                    key={u.id}
+                    type="button"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: 0.05 * idx }}
+                    onClick={() => loginMut.mutate({ username: u.username, password: 'demo123' })}
+                    className="group surface-card surface-card-interactive p-5 text-left cursor-pointer min-w-0 hover:border-[#748ffc]/60"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-display text-sm font-bold text-[#f2e5c6] truncate group-hover:text-white transition-colors">
+                        {u.display_name}
+                      </div>
+                      <ArrowUpRight className="h-4 w-4 text-[#a8a49c] group-hover:text-[#748ffc] shrink-0 transition-colors" />
+                    </div>
+                    <div className="mt-3 flex items-center justify-between gap-2 text-xs text-[#a8a49c]">
+                      <span className="font-mono truncate">{u.username}</span>
+                      <span className="shrink-0 rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e9c46a]">
+                        {u.role}
+                      </span>
+                    </div>
+                  </motion.button>
+                ))}
+              </div>
+
+              {loginMut.isError && (
+                <p className="text-xs text-rose-300 break-words">{(loginMut.error as Error).message}</p>
+              )}
+            </motion.div>
+          </main>
+        </div>
+      </MotionConfig>
     );
   }
 
   const user = meQuery.data;
   const isPrivileged = user.role === 'OPERATOR' || user.role === 'MANAGER';
 
-  const navItems: { id: Tab; label: string; icon: typeof ListTodo }[] = [
-    { id: 'tasks', label: 'Задания', icon: ListTodo },
-    ...(isPrivileged ? [{ id: 'queue' as Tab, label: 'Очередь оператора', icon: AlertTriangle }] : []),
-    { id: 'report', label: 'Отчёт о выполнении', icon: FileCheck2 },
-    ...(isPrivileged ? [{ id: 'reconciliation' as Tab, label: 'Сверка и эмулятор', icon: GitCompareArrows }] : []),
+  const navItems: { id: Tab; num: string; label: string; icon: typeof ListTodo }[] = [
+    { id: 'tasks', num: '01', label: 'Задания', icon: ListTodo },
+    ...(isPrivileged ? [{ id: 'queue' as Tab, num: '02', label: 'Очередь оператора', icon: AlertTriangle }] : []),
+    { id: 'report', num: isPrivileged ? '03' : '02', label: 'Отчёт о выполнении', icon: FileCheck2 },
+    ...(isPrivileged ? [{ id: 'reconciliation' as Tab, num: '04', label: 'Сверка и эмулятор', icon: GitCompareArrows }] : []),
   ];
 
-  const pageMeta: Record<Tab, { title: string; subtitle: string }> = {
+  const pageMeta: Record<Tab, { kicker: string; title: string; subtitle: string }> = {
     tasks: {
+      kicker: '01 // РЕЕСТР ЗАДАНИЙ',
       title: 'Реестр заданий',
       subtitle:
         user.role === 'INITIATOR'
@@ -210,359 +227,401 @@ export default function App() {
           : 'Единый реестр поручений с контролем идемпотентности и фактического результата.',
     },
     queue: {
+      kicker: '02 // ОЧЕРЕДЬ ОПЕРАТОРА',
       title: 'Очередь оператора',
       subtitle: 'Проблемные и повторяемые задания с ручным повтором и закрытием без искажения факта исполнения (D05 / D06).',
     },
     report: {
+      kicker: '03 // ПОДТВЕРЖДЁННЫЙ ФАКТ',
       title: 'Отчёт о фактическом выполнении',
       subtitle: 'В отчёт попадают только задания с подтверждённым результатом от внешней системы (D02).',
     },
     reconciliation: {
+      kicker: '04 // СВЕРКА И ЭМУЛЯТОР',
       title: 'Сверка и внешний эмулятор',
       subtitle: 'Сопоставление внутреннего реестра с независимым счётчиком исполнений внешнего сервиса (D07 / D08).',
     },
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F7F8FA] text-slate-900">
-      {/* Left Sidebar (Desktop) / Top Bar (Mobile) */}
-      <aside className="lg:w-64 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200 bg-white flex flex-col justify-between">
-        <div className="p-4 lg:p-5 space-y-5">
-          <div className="flex items-center justify-between lg:justify-start gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="shrink-0 h-8 w-8 rounded-lg bg-slate-900 text-white flex items-center justify-center text-xs font-bold tracking-tight">
-                SP
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-dvh flex flex-col lg:flex-row bg-[#0d0f17] text-[#f2efe9]">
+        <AmbientField />
+
+        {/* Left Sidebar (Desktop) / Top Bar (Mobile) */}
+        <aside className="relative z-20 lg:w-72 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-white/12 bg-[#0b0d14]/85 backdrop-blur-xl flex flex-col justify-between">
+          <div className="p-4 lg:p-6 space-y-5">
+            <div className="flex items-center justify-between lg:justify-start gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="shrink-0 h-9 w-9 rounded-full border border-[#e9c46a]/45 bg-[#151824] text-[#f2e5c6] flex items-center justify-center font-display text-xs font-bold tracking-tight">
+                  SP
+                </div>
+                <div className="min-w-0">
+                  <div className="font-display text-sm font-bold text-[#f2e5c6] leading-tight uppercase tracking-tight">
+                    SyncPulse
+                  </div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#a8a49c]">
+                    Integration Ops
+                  </div>
+                </div>
               </div>
-              <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-900 leading-tight">SyncPulse</div>
-                <div className="text-[11px] text-slate-500">Integration Ops</div>
+              <button
+                type="button"
+                onClick={logout}
+                className="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#f2efe9] hover:border-[#e9c46a] cursor-pointer transition-colors"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Выйти
+              </button>
+            </div>
+
+            <nav className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0" aria-label="Навигация">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = tab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setTab(item.id)}
+                    className={`relative flex items-center gap-2.5 rounded-full lg:rounded-xl px-3.5 py-2.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                      active
+                        ? 'text-[#0d0f17] font-semibold'
+                        : 'text-[#a8a49c] hover:text-[#f2efe9] hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="sp-active-tab"
+                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                        className="absolute inset-0 rounded-full lg:rounded-xl bg-[#f2e5c6]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-2.5">
+                      <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#0d0f17]' : 'text-[#748ffc]'}`} />
+                      <span className="font-mono text-[10px] opacity-65 hidden lg:inline">{item.num}</span>
+                      <span>{item.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="hidden lg:block p-5 border-t border-white/12 space-y-3">
+            <div className="min-w-0">
+              <div className="font-display text-xs font-bold text-[#f2e5c6] truncate">{user.display_name}</div>
+              <div className="mt-1 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#e9c46a]">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                {user.role}
               </div>
             </div>
             <button
               type="button"
               onClick={logout}
-              className="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-[#f2efe9] hover:border-[#e9c46a] hover:text-[#e9c46a] cursor-pointer transition-colors"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Выйти
+              Сменить роль
             </button>
           </div>
+        </aside>
 
-          <nav className="flex lg:flex-col gap-1 overflow-x-auto" aria-label="Навигация">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = tab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-blue-600' : 'text-slate-400'}`} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
+        {/* Main Content */}
+        <main className="relative z-10 flex-1 min-w-0 p-4 sm:p-6 lg:p-10 max-w-6xl space-y-7">
+          <header className="border-b border-white/12 pb-5">
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#748ffc]">
+              {pageMeta[tab].kicker}
+            </span>
+            <h1 className="font-display mt-1.5 text-xl sm:text-3xl font-bold tracking-tight text-[#f2e5c6]">
+              {pageMeta[tab].title}
+            </h1>
+            <p className="mt-1.5 text-xs sm:text-sm text-[#a8a49c] leading-relaxed">{pageMeta[tab].subtitle}</p>
+          </header>
 
-        <div className="hidden lg:block p-4 border-t border-slate-200 space-y-3">
-          <div className="min-w-0">
-            <div className="text-xs font-semibold text-slate-900 truncate">{user.display_name}</div>
-            <div className="mt-0.5 font-mono text-[11px] text-slate-500">{user.role}</div>
-          </div>
-          <button
-            type="button"
-            onClick={logout}
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-          >
-            <LogOut className="h-3.5 w-3.5 text-slate-500" />
-            Сменить роль
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl space-y-6">
-        <header className="border-b border-slate-200 pb-4">
-          <h1 className="text-lg font-semibold text-slate-900">{pageMeta[tab].title}</h1>
-          <p className="mt-1 text-xs text-slate-500">{pageMeta[tab].subtitle}</p>
-        </header>
-
-        {tab === 'tasks' && (
-          <motion.div
-            key="tasks"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.16 }}
-            className="space-y-6"
-          >
-            <section className="surface-card surface-card-interactive p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                  <Plus className="h-4 w-4 text-blue-600" />
-                  Новое поручение
-                </h2>
-                <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                  Idempotency-Key: {idemKey.slice(0, 12)}...
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="min-w-0">
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Название поручения</label>
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Например: Перевод средств #101"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Параметры (JSON)</label>
-                  <input
-                    type="text"
-                    value={payloadText}
-                    onChange={(e) => setPayloadText(e.target.value)}
-                    placeholder='{"amount": 1500}'
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    disabled={createTaskMut.isPending}
-                    onClick={() => createTaskMut.mutate({ forceNewKey: true })}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    Отправить новое поручение
-                  </button>
-                  <button
-                    type="button"
-                    disabled={createTaskMut.isPending}
-                    onClick={() => createTaskMut.mutate({ forceNewKey: false })}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
-                  >
-                    <CopyCheck className="h-3.5 w-3.5" />
-                    Повторный клик при зависании
-                  </button>
+          {tab === 'tasks' && (
+            <motion.div
+              key="tasks"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="space-y-6"
+            >
+              <section className="surface-card surface-card-interactive p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="font-display text-sm sm:text-base font-bold text-[#f2e5c6] flex items-center gap-2">
+                    <Plus className="h-4 w-4 text-[#748ffc]" />
+                    Новое поручение
+                  </h2>
+                  <span className="font-mono text-[11px] text-[#a8a49c] tabular-nums">
+                    Idempotency-Key: <span className="text-[#e9c46a]">{idemKey.slice(0, 12)}...</span>
+                  </span>
                 </div>
 
-                <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={forcePermanentErr}
-                    onChange={(e) => setForcePermanentErr(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                  />
-                  <span>Отвергаемый формат (тест ошибки 422, D05)</span>
-                </label>
-              </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="min-w-0">
+                    <label className="block font-mono text-[11px] uppercase tracking-wider text-[#a8a49c] mb-1.5">
+                      Название поручения
+                    </label>
+                    <input
+                      type="text"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="Например: Перевод средств #101"
+                      className="w-full rounded-xl border border-white/15 bg-[#090b11] px-4 py-2.5 text-sm text-[#f2efe9] placeholder:text-[#a8a49c]/50 focus:border-[#748ffc] focus:outline-none"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <label className="block font-mono text-[11px] uppercase tracking-wider text-[#a8a49c] mb-1.5">
+                      Параметры (JSON)
+                    </label>
+                    <input
+                      type="text"
+                      value={payloadText}
+                      onChange={(e) => setPayloadText(e.target.value)}
+                      placeholder='{"amount": 1500}'
+                      className="w-full rounded-xl border border-white/15 bg-[#090b11] px-4 py-2.5 font-mono text-xs text-[#f2efe9] placeholder:text-[#a8a49c]/50 focus:border-[#748ffc] focus:outline-none"
+                    />
+                  </div>
+                </div>
 
-              {lastCreateNotice && (
-                <div className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-900 break-words">
-                  {lastCreateNotice}
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      disabled={createTaskMut.isPending}
+                      onClick={() => createTaskMut.mutate({ forceNewKey: true })}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#4c6ef5] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#5c7cfa] disabled:opacity-50 cursor-pointer transition-colors"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      Отправить новое поручение
+                    </button>
+                    <button
+                      type="button"
+                      disabled={createTaskMut.isPending}
+                      onClick={() => createTaskMut.mutate({ forceNewKey: false })}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#e9c46a]/40 bg-[#e9c46a]/10 px-4 py-2.5 text-xs font-semibold text-[#f2e5c6] hover:bg-[#e9c46a]/20 disabled:opacity-50 cursor-pointer transition-colors"
+                    >
+                      <CopyCheck className="h-3.5 w-3.5 text-[#e9c46a]" />
+                      Повторный клик при зависании
+                    </button>
+                  </div>
+
+                  <label className="inline-flex items-center gap-2.5 text-xs text-[#a8a49c] hover:text-[#f2efe9] cursor-pointer select-none transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={forcePermanentErr}
+                      onChange={(e) => setForcePermanentErr(e.target.checked)}
+                      className="h-4 w-4 rounded border-white/25 bg-[#090b11] accent-[#f28482]"
+                    />
+                    <span>Отвергаемый формат (тест ошибки 422, D05)</span>
+                  </label>
+                </div>
+
+                {lastCreateNotice && (
+                  <div className="rounded-xl border border-[#748ffc]/35 bg-[#748ffc]/10 px-4 py-3 text-xs text-[#dce4ff] break-words">
+                    {lastCreateNotice}
+                  </div>
+                )}
+              </section>
+
+              <section className="surface-card surface-card-interactive p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="font-display text-sm sm:text-base font-bold text-[#f2e5c6] tabular-nums">
+                    Список заданий ({tasksQuery.data?.total ?? 0})
+                  </h2>
+                  <div className="relative w-full sm:w-72">
+                    <Search className="h-3.5 w-3.5 text-[#a8a49c] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(e) => {
+                        setSearch(e.target.value);
+                        setPage(0);
+                      }}
+                      placeholder="Поиск по названию или ID..."
+                      className="w-full rounded-full border border-white/15 bg-[#090b11] pl-9 pr-4 py-2 text-xs text-[#f2efe9] placeholder:text-[#a8a49c]/55 focus:border-[#748ffc] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div tabIndex={0} role="region" aria-label="Реестр заданий" className="table-wrapper rounded-xl border border-white/12">
+                  <table className="si-table text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/12 font-mono text-[11px] uppercase tracking-wider text-[#a8a49c]">
+                        <th className="px-4 py-3 font-medium">Поручение</th>
+                        {isPrivileged && <th className="px-4 py-3 font-medium">Инициатор</th>}
+                        <th className="px-4 py-3 font-medium">Статус</th>
+                        {isPrivileged && <th className="px-4 py-3 font-medium">Тех. стадия</th>}
+                        <th className="px-4 py-3 font-medium">Факт. результат</th>
+                        <th className="px-4 py-3 font-medium">Создано</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/8 bg-[#111420]/60">
+                      {tasksQuery.data?.items.map((t) => (
+                        <tr key={t.id} className="hover:bg-white/[0.04] transition-colors">
+                          <td className="px-4 py-3.5 max-w-[260px]">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedTaskId(t.id)}
+                              title={t.title}
+                              className="font-medium text-[#f2efe9] hover:text-[#748ffc] transition-colors text-left cursor-pointer truncate block max-w-full"
+                            >
+                              {t.title}
+                            </button>
+                          </td>
+                          {isPrivileged && <td className="px-4 py-3.5 text-[#a8a49c]">{t.initiator_name}</td>}
+                          <td className="px-4 py-3.5">
+                            <InitiatorStatusBadge task={t} />
+                          </td>
+                          {isPrivileged && (
+                            <td className="px-4 py-3.5">
+                              <TechnicalStatusBadge status={t.delivery_status} />
+                            </td>
+                          )}
+                          <td className="px-4 py-3.5">
+                            {t.has_actual_result ? (
+                              <span className="text-emerald-300 font-medium">Получен</span>
+                            ) : (
+                              <span className="text-[#a8a49c]/70">Ожидается</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3.5 text-[#a8a49c] tabular-nums whitespace-nowrap">
+                            {new Date(t.created_at).toLocaleString()}
+                          </td>
+                        </tr>
+                      ))}
+                      {tasksQuery.data?.items.length === 0 && (
+                        <tr>
+                          <td colSpan={isPrivileged ? 6 : 4} className="p-8 text-center text-[#a8a49c]">
+                            Заданий пока нет. Создайте первое поручение выше.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {tasksQuery.data && tasksQuery.data.total > 50 && (
+                  <div className="flex items-center justify-between text-xs text-[#a8a49c] tabular-nums">
+                    <span>
+                      Страница {page + 1} из {Math.ceil(tasksQuery.data.total / 50)}
+                    </span>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={page === 0}
+                        onClick={() => setPage((p) => Math.max(0, p - 1))}
+                        className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 font-medium text-[#f2efe9] hover:border-[#748ffc] disabled:opacity-35 cursor-pointer transition-colors"
+                      >
+                        Назад
+                      </button>
+                      <button
+                        type="button"
+                        disabled={(page + 1) * 50 >= tasksQuery.data.total}
+                        onClick={() => setPage((p) => p + 1)}
+                        className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 font-medium text-[#f2efe9] hover:border-[#748ffc] disabled:opacity-35 cursor-pointer transition-colors"
+                      >
+                        Вперёд
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
+            </motion.div>
+          )}
+
+          {tab === 'report' && (
+            <motion.section
+              key="report"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="surface-card surface-card-interactive p-6 space-y-5"
+            >
+              {reportQuery.data && (
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs tabular-nums">
+                  <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-4">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#a8a49c]">Всего заданий</div>
+                    <div className="font-display mt-2 text-2xl font-bold text-[#f2e5c6]">
+                      {reportQuery.data.summary.total_tasks}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-[#748ffc]/30 bg-[#748ffc]/10 p-4">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#b5c4ff]">
+                      «Выполнено» у инициатора
+                    </div>
+                    <div className="font-display mt-2 text-2xl font-bold text-[#dce4ff]">
+                      {reportQuery.data.summary.initiator_visible_completed}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
+                      Фактически с результатом
+                    </div>
+                    <div className="font-display mt-2 text-2xl font-bold text-emerald-200">
+                      {reportQuery.data.summary.actual_result_completed}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-violet-400/30 bg-violet-400/10 p-4">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-violet-300">
+                      Закрыто без результата
+                    </div>
+                    <div className="font-display mt-2 text-2xl font-bold text-violet-200">
+                      {reportQuery.data.summary.manually_closed_without_result}
+                    </div>
+                  </div>
                 </div>
               )}
-            </section>
 
-            <section className="surface-card surface-card-interactive p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold text-slate-900 tabular-nums">
-                  Список заданий ({tasksQuery.data?.total ?? 0})
-                </h2>
-                <div className="relative w-full sm:w-64">
-                  <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="search"
-                    value={search}
-                    onChange={(e) => {
-                      setSearch(e.target.value);
-                      setPage(0);
-                    }}
-                    placeholder="Поиск по названию или ID..."
-                    className="w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div tabIndex={0} role="region" aria-label="Реестр заданий" className="table-wrapper rounded-lg border border-slate-200">
+              <div tabIndex={0} role="region" aria-label="Отчёт о выполнении" className="table-wrapper rounded-xl border border-white/12">
                 <table className="si-table text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-500">
+                    <tr className="border-b border-white/12 font-mono text-[11px] uppercase tracking-wider text-[#a8a49c]">
                       <th className="px-4 py-3 font-medium">Поручение</th>
-                      {isPrivileged && <th className="px-4 py-3 font-medium">Инициатор</th>}
-                      <th className="px-4 py-3 font-medium">Статус</th>
-                      {isPrivileged && <th className="px-4 py-3 font-medium">Тех. стадия</th>}
-                      <th className="px-4 py-3 font-medium">Факт. результат</th>
-                      <th className="px-4 py-3 font-medium">Создано</th>
+                      <th className="px-4 py-3 font-medium">Инициатор</th>
+                      <th className="px-4 py-3 font-medium">Статус результата</th>
+                      <th className="px-4 py-3 font-medium">Получен в системе</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 bg-white">
-                    {tasksQuery.data?.items.map((t) => (
-                      <tr key={t.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="px-4 py-3 max-w-[260px]">
+                  <tbody className="divide-y divide-white/8 bg-[#111420]/60">
+                    {reportQuery.data?.items.map((t) => (
+                      <tr key={t.id} className="hover:bg-white/[0.04] transition-colors">
+                        <td className="px-4 py-3.5 max-w-[260px]">
                           <button
                             type="button"
                             onClick={() => setSelectedTaskId(t.id)}
                             title={t.title}
-                            className="font-medium text-slate-900 hover:text-blue-600 transition-colors text-left cursor-pointer truncate block max-w-full"
+                            className="font-medium text-[#f2efe9] hover:text-[#748ffc] text-left cursor-pointer truncate block max-w-full transition-colors"
                           >
                             {t.title}
                           </button>
                         </td>
-                        {isPrivileged && <td className="px-4 py-3 text-slate-600">{t.initiator_name}</td>}
-                        <td className="px-4 py-3">
-                          <InitiatorStatusBadge task={t} />
-                        </td>
-                        {isPrivileged && (
-                          <td className="px-4 py-3">
-                            <TechnicalStatusBadge status={t.delivery_status} />
-                          </td>
-                        )}
-                        <td className="px-4 py-3">
-                          {t.has_actual_result ? (
-                            <span className="text-emerald-700 font-medium">Получен</span>
-                          ) : (
-                            <span className="text-slate-400">Ожидается</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-slate-500 tabular-nums whitespace-nowrap">
-                          {new Date(t.created_at).toLocaleString()}
+                        <td className="px-4 py-3.5 text-[#a8a49c]">{t.initiator_name}</td>
+                        <td className="px-4 py-3.5 font-mono text-emerald-300">{t.actual_result_status}</td>
+                        <td className="px-4 py-3.5 text-[#a8a49c] tabular-nums whitespace-nowrap">
+                          {t.last_result_received_at ? new Date(t.last_result_received_at).toLocaleString() : '—'}
                         </td>
                       </tr>
                     ))}
-                    {tasksQuery.data?.items.length === 0 && (
-                      <tr>
-                        <td colSpan={isPrivileged ? 6 : 4} className="p-8 text-center text-slate-400">
-                          Заданий пока нет. Создайте первое поручение выше.
-                        </td>
-                      </tr>
-                    )}
                   </tbody>
                 </table>
               </div>
+            </motion.section>
+          )}
 
-              {tasksQuery.data && tasksQuery.data.total > 50 && (
-                <div className="flex items-center justify-between text-xs text-slate-500 tabular-nums">
-                  <span>
-                    Страница {page + 1} из {Math.ceil(tasksQuery.data.total / 50)}
-                  </span>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      disabled={page === 0}
-                      onClick={() => setPage((p) => Math.max(0, p - 1))}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
-                    >
-                      Назад
-                    </button>
-                    <button
-                      type="button"
-                      disabled={(page + 1) * 50 >= tasksQuery.data.total}
-                      onClick={() => setPage((p) => p + 1)}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
-                    >
-                      Вперёд
-                    </button>
-                  </div>
-                </div>
-              )}
-            </section>
-          </motion.div>
-        )}
+          {(tab === 'queue' || tab === 'reconciliation') && isPrivileged && (
+            <OperatorEmulatorPanel mode={tab} onSelectTask={setSelectedTaskId} />
+          )}
+        </main>
 
-        {tab === 'report' && (
-          <motion.section
-            key="report"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.16 }}
-            className="surface-card surface-card-interactive p-6 space-y-5"
-          >
-            {reportQuery.data && (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs tabular-nums">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="text-slate-500">Всего заданий</div>
-                  <div className="mt-1.5 text-2xl font-semibold text-slate-900">{reportQuery.data.summary.total_tasks}</div>
-                </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="text-slate-500">«Выполнено» у инициатора</div>
-                  <div className="mt-1.5 text-2xl font-semibold text-blue-700">
-                    {reportQuery.data.summary.initiator_visible_completed}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                  <div className="text-emerald-700">Фактически с результатом</div>
-                  <div className="mt-1.5 text-2xl font-semibold text-emerald-800">
-                    {reportQuery.data.summary.actual_result_completed}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-violet-200 bg-violet-50 p-4">
-                  <div className="text-violet-700">Закрыто без результата</div>
-                  <div className="mt-1.5 text-2xl font-semibold text-violet-800">
-                    {reportQuery.data.summary.manually_closed_without_result}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div tabIndex={0} role="region" aria-label="Отчёт о выполнении" className="table-wrapper rounded-lg border border-slate-200">
-              <table className="si-table text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="px-4 py-3 font-medium">Поручение</th>
-                    <th className="px-4 py-3 font-medium">Инициатор</th>
-                    <th className="px-4 py-3 font-medium">Статус результата</th>
-                    <th className="px-4 py-3 font-medium">Получен в системе</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
-                  {reportQuery.data?.items.map((t) => (
-                    <tr key={t.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-4 py-3 max-w-[260px]">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedTaskId(t.id)}
-                          title={t.title}
-                          className="font-medium text-slate-900 hover:text-blue-600 text-left cursor-pointer truncate block max-w-full"
-                        >
-                          {t.title}
-                        </button>
-                      </td>
-                      <td className="px-4 py-3 text-slate-600">{t.initiator_name}</td>
-                      <td className="px-4 py-3 font-mono text-emerald-700">{t.actual_result_status}</td>
-                      <td className="px-4 py-3 text-slate-500 tabular-nums whitespace-nowrap">
-                        {t.last_result_received_at ? new Date(t.last_result_received_at).toLocaleString() : '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </motion.section>
-        )}
-
-        {(tab === 'queue' || tab === 'reconciliation') && isPrivileged && (
-          <OperatorEmulatorPanel mode={tab} onSelectTask={setSelectedTaskId} />
-        )}
-      </main>
-
-      <TaskDetailDialog
-        taskId={selectedTaskId}
-        userRole={user.role}
-        onClose={() => setSelectedTaskId(null)}
-      />
-    </div>
+        <TaskDetailDialog
+          taskId={selectedTaskId}
+          userRole={user.role}
+          onClose={() => setSelectedTaskId(null)}
+        />
+      </div>
+    </MotionConfig>
   );
 }
